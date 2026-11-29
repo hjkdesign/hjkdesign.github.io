@@ -1,0 +1,23 @@
+{
+  "order": 11,
+  "category": "landing",
+  "title": "[밥스누] 맥주효모환 상세페이지",
+  "thumb": "/media/스크린샷 2026-11-29 174816.png",
+  "images": [
+    "/media/BSN_SLAB_Beeryeast_salepage1_01.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage1_02.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage1_03.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage1_04.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage1_05.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage1_06.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage2_01.jpg",
+    "/media/BSN_SLAB_Beeryeast_salepage2_02.jpg"
+  ],
+  "summary": "",
+  "brand": "",
+  "period": "",
+  "contribution": null,
+  "media": "",
+  "role": "",
+  "tools": ""
+}
