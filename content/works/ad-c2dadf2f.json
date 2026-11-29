@@ -4,13 +4,20 @@
   "title": "오킵스 제품 메타광고",
   "thumb": "/media/OKS_OY6meta_1080_63243546576.gif",
   "images": [
-    "/media/OKS_OY6meta_1080_63243546576.gif"
+    "/media/OKS_OY6meta_1080_63243546576.gif",
+    "/media/OKS_OY6meta_1080_7.jpg",
+    "/media/OKS_OY6meta_1080_2.jpg",
+    "/media/OKS_6OY_meta_2.jpg",
+    "/media/OKS_7meta_1.jpg",
+    "/media/OKS_6OY_meta_4.jpg",
+    "/media/OKS_11meta_habom_5.jpg",
+    "/media/스크린샷 2026-11-29 181858.png"
   ],
   "summary": "",
-  "brand": "",
-  "period": "",
-  "contribution": null,
-  "media": "",
-  "role": "",
-  "tools": ""
+  "brand": "오킵스",
+  "period": "2025 ~ 2026",
+  "contribution": 100,
+  "media": "웹/ 광고",
+  "role": "디자인",
+  "tools": "포토샵"
 }
