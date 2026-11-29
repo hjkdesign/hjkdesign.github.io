@@ -9,16 +9,19 @@ export type Track = Work & {
 
 export type Chapter = Category & { tracks: Track[] };
 
-export const chapters: Chapter[] = categories.map((c) => {
-	const items = works.filter((w) => w.category === c.id);
-	return {
-		...c,
-		tracks: items.map((w, j) => ({
-			...w,
-			label: w.title ?? `${c.kr} ${String(j + 1).padStart(2, "0")}`,
-		})),
-	};
-});
+// A category with no works yet is left out everywhere (menu, cover tags, its page).
+export const chapters: Chapter[] = categories
+	.map((c) => {
+		const items = works.filter((w) => w.category === c.id);
+		return {
+			...c,
+			tracks: items.map((w, j) => ({
+				...w,
+				label: w.title ?? `${c.kr} ${String(j + 1).padStart(2, "0")}`,
+			})),
+		};
+	})
+	.filter((c) => c.tracks.length > 0);
 
 export const tracks: Track[] = chapters.flatMap((c) => c.tracks);
 // Reading order of the site, page by page: cover → about → chapters → contact.

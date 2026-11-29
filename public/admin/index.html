@@ -9,7 +9,7 @@
       // "새로 만들기" inside a category list (e.g. Package) starts the work in that
       // category: the CMS prefills fields from the URL, so add ?category=<that list>.
       (function () {
-        var cats = /^#\/collections\/(landing|ad|character|package|poster)\/new$/;
+        var cats = /^#\/collections\/(landing|ad|character|package|poster|etc)\/new$/;
         var prefill = function () {
           var m = location.hash.match(cats);
           if (m) location.replace(location.hash + "?category=" + m[1]);

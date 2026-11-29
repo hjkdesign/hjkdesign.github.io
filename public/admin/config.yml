@@ -43,7 +43,8 @@ collections:
           - { label: Advertisement (광고), value: ad }
           - { label: Character (캐릭터), value: character }
           - { label: Package (패키지), value: package }
-          - { label: Poster / etc. (포스터 외), value: poster }
+          - { label: Poster (포스터), value: poster }
+          - { label: Etc. (기타), value: etc }
       - name: title
         label: 제목
         widget: string
@@ -168,12 +169,32 @@ collections:
     fields: *work_fields
 
   - name: poster
-    label: Poster / etc.
+    label: Poster
     label_singular: 작업
     folder: /content/works
     extension: json
     format: json
     filter: { field: category, value: poster }
+    create: true
+    delete: true
+    # Drag to reorder (saved as "order" in each file); the site lists the category in this order.
+    reorder: true
+    # New works get an automatic, URL-safe ID such as poster-4fc0917c; existing ones keep theirs.
+    slug: "{{category}}-{{uuid_shorter}}"
+    identifier_field: title
+    # Title only: the ID (landing-10) looked like a position number while reordering.
+    summary: "{{title | default('(제목 없음)')}}"
+    thumbnail: thumb
+    fields: *work_fields
+
+  # Hidden on the site until it has at least one work.
+  - name: etc
+    label: Etc.
+    label_singular: 작업
+    folder: /content/works
+    extension: json
+    format: json
+    filter: { field: category, value: etc }
     create: true
     delete: true
     # Drag to reorder (saved as "order" in each file); the site lists the category in this order.
@@ -219,7 +240,8 @@ collections:
               - { label: Advertisement (광고), value: ad }
               - { label: Character (캐릭터), value: character }
               - { label: Package (패키지), value: package }
-              - { label: Poster / etc. (포스터 외), value: poster }
+              - { label: Poster (포스터), value: poster }
+              - { label: Etc. (기타), value: etc }
 
       - name: orbit
         label: 메인 궤도

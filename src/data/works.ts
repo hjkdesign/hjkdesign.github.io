@@ -6,7 +6,7 @@ import data from "./works.generated.json";
 // Order inside a category = the CMS's manual order. Media paths ("/media/x.jpg") are
 // reduced to file names; `pnpm images` builds the display copies in public/media.
 
-export type CategoryId = "landing" | "ad" | "character" | "package" | "poster";
+export type CategoryId = "landing" | "ad" | "character" | "package" | "poster" | "etc";
 
 export type Category = {
 	id: CategoryId;
@@ -55,11 +55,12 @@ const allCategories: Category[] = [
 	{ id: "package", en: "Package", short: "Package", kr: "패키지", side: "B" },
 	{
 		id: "poster",
-		en: "Poster / etc.",
+		en: "Poster",
 		short: "Poster",
-		kr: "포스터 외",
+		kr: "포스터",
 		side: "B",
 	},
+	{ id: "etc", en: "Etc.", short: "Etc.", kr: "기타", side: "B" },
 ];
 
 // Menu order is set in the CMS (설정 → 메뉴 순서). Unknown IDs are ignored and any
