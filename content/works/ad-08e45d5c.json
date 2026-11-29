@@ -1,0 +1,23 @@
+{
+  "order": 9,
+  "category": "ad",
+  "title": "인스타 카드뉴스 광고",
+  "thumb": "/media/BSN_ins_news1.jpg",
+  "images": [
+    "/media/BSN_ins_news1.jpg",
+    "/media/BSN_ins_news2.jpg",
+    "/media/BSN_ins_news3.jpg",
+    "/media/BSN_ins_news4.jpg",
+    "/media/BSN_ins_news5.jpg",
+    "/media/BSN_ins_news6.jpg",
+    "/media/BSN_ins_news7.jpg",
+    "/media/BSN_ins_1000.jpg"
+  ],
+  "summary": "밥스누 단백질 쉐이크 홍보를 위해 단백질 섭취의 중요성을 영양학적 정보로 담아낸 인스타 카드뉴스입니다.",
+  "brand": "",
+  "period": "2025.07",
+  "contribution": 100,
+  "media": "웹/ SNS",
+  "role": "디자인",
+  "tools": "포토샵"
+}
