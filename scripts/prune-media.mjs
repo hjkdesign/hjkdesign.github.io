@@ -16,7 +16,8 @@ const GRACE = 60 * 60; // seconds
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MEDIA = path.join(ROOT, "content", "media");
 const WATCHED = ["content/works", "content/profile.json"];
-const names = (text) => [...text.matchAll(/\/media\/([^"\s]+)/g)].map((m) => m[1]);
+// Up to the closing quote: file names may contain spaces ("스크린샷 2026-11-29 174816.png").
+const names = (text) => [...text.matchAll(/\/media\/([^"]+)/g)].map((m) => m[1]);
 const git = (...args) =>
 	execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
 
