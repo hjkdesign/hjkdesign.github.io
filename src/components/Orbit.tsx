@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { PortfolioImage } from "./PortfolioImage";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
@@ -185,12 +185,11 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 							style={place(a)}
 							draggable={false}
 						>
-							<Image
+							<PortfolioImage
 								src={t.thumb}
 								alt=""
 								width={256}
 								height={320}
-								draggable={false}
 							/>
 						</Link>
 					);

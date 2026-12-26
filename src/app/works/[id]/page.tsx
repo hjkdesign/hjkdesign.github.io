@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { PortfolioImage } from "@/components/PortfolioImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
@@ -70,7 +70,7 @@ export default async function WorkPage({ params }: PageProps<"/works/[id]">) {
 							// A very tall image arrives as stacked pieces; it still reads as one picture.
 							<div key={name} className={s.shot} style={{ maxWidth: `${parts[0].w}px` }}>
 								{parts.map((p, i) => (
-									<Image
+									<PortfolioImage
 										key={p.src}
 										src={p.src}
 										width={p.w}

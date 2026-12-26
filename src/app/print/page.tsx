@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { PortfolioImage } from "@/components/PortfolioImage";
 import { profile } from "@/data/profile";
 import type { WorkInfo } from "@/data/works";
 import { type PrintPage, printPages } from "@/lib/print";
@@ -89,7 +89,7 @@ function Images({ page, alt }: { page: PrintPage; alt: string }) {
 		return page.columns.map((col, i) => (
 			<div key={i} className={s.column} style={{ height: col.h }}>
 				{col.parts.map((p) => (
-					<Image
+					<PortfolioImage
 						key={p.src}
 						src={p.src}
 						width={p.w}
@@ -106,7 +106,7 @@ function Images({ page, alt }: { page: PrintPage; alt: string }) {
 			{page.rows.map((row, i) => (
 				<div key={i}>
 					{row.map((p) => (
-						<Image
+						<PortfolioImage
 							key={p.src}
 							src={p.src}
 							width={Math.round(p.w)}

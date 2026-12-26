@@ -1,13 +1,13 @@
-import Image from "next/image";
 import Link from "next/link";
 import { chapterOf, size, thumbSrc, type Track } from "@/lib/tracks";
+import { PortfolioImage } from "./PortfolioImage";
 import s from "./ui.module.css";
 
 export function Card({ track }: { track: Track }) {
 	const [w, h] = size(track.thumb);
 	return (
 		<Link href={`/works/${track.id}`} className={s.card}>
-			<Image
+			<PortfolioImage
 				className={s.thumb}
 				src={thumbSrc(track.thumb)}
 				width={w}
