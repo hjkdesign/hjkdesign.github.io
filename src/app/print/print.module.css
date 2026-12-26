@@ -1,0 +1,237 @@
+/* Fixed 1600×900 pages; sizes are px on purpose (nothing here is responsive). */
+@page {
+  size: 1600px 900px;
+  margin: 0;
+}
+
+.doc {
+  width: 1600px;
+  print-color-adjust: exact;
+}
+
+.page {
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  padding: 50px 60px;
+  overflow: hidden;
+  break-after: page;
+  background: var(--cream);
+}
+
+.page:last-child {
+  break-after: auto;
+}
+
+.script {
+  font-family: var(--f-script), cursive;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Cover ---------- */
+.cover {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--ink);
+  color: var(--pink);
+}
+
+.cover h1 {
+  padding: 0 40px;
+  font-size: 300px;
+}
+
+.role {
+  margin-top: 24px;
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.name {
+  margin-top: 14px;
+  font-size: 22px;
+  opacity: 0.8;
+}
+
+/* ---------- About ---------- */
+.about {
+  padding: 80px 110px;
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.about h2 {
+  font-size: 150px;
+  color: var(--pink-soft);
+}
+
+.aboutBody {
+  display: grid;
+  grid-template-columns: 520px 680px;
+  justify-content: space-between;
+  margin-top: 60px;
+}
+
+.intro {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.bio {
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: #aaa;
+}
+
+.about dl div {
+  display: flex;
+  padding: 14px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.about dt {
+  flex: 0 0 184px;
+  padding-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--pink-soft);
+}
+
+.about dd {
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+/* ---------- Chapter divider ---------- */
+.divider {
+  padding: 80px 110px;
+  background: var(--pink);
+}
+
+.no {
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.divider h2 {
+  margin-top: 12px;
+  font-size: 130px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.divider ol {
+  position: absolute;
+  right: 110px;
+  bottom: 80px;
+  left: 110px;
+  columns: 2;
+  column-gap: 60px;
+  list-style: none;
+}
+
+.divider li {
+  padding: 13px 0;
+  border-top: 1px solid var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  break-inside: avoid;
+}
+
+/* ---------- Work ---------- */
+.work {
+  display: flex;
+  gap: 40px;
+}
+
+.work header {
+  flex: 0 0 340px;
+}
+
+.work h3 {
+  margin-top: 16px;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+/* Two facts per row; the overview, and a fact left without a partner, take the full width. */
+.work dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 32px;
+}
+
+.work dl div {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.work dl div:nth-last-child(2):nth-child(odd),
+.work dl div:last-child {
+  grid-column: 1 / -1;
+}
+
+.work dd {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.column {
+  position: relative;
+  flex: 0 0 340px;
+  overflow: hidden;
+}
+
+.column img {
+  position: absolute;
+  left: 0;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.rows div {
+  display: flex;
+  gap: 20px;
+}
+
+/* ---------- Contact ---------- */
+.contact {
+  padding: 150px 120px;
+  background: var(--pink);
+}
+
+.contact h2 {
+  max-width: 1000px;
+  font-size: 190px;
+  line-height: 1.05;
+}
+
+.contact p {
+  margin-top: 40px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.8;
+}

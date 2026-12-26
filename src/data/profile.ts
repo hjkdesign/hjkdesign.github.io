@@ -6,5 +6,5 @@ export const profile = {
 	// Resume PDF is uploaded in the CMS; it is copied to public/media at build time.
 	resumeUrl: data.resume
 		? `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/media/${data.resume.split("/").pop()}`
-		: "#",
+		: undefined,
 };

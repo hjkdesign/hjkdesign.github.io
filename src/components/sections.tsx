@@ -73,9 +73,22 @@ export function Contact() {
 					<br />
 					<a href={`tel:${profile.phone}`}>{profile.phone}</a>
 					<br />
-					<a href={profile.resumeUrl} className={s.u}>
-						Resume (PDF) ↓
+					{/* Made by scripts/build-pdf.mjs during `pnpm build`; not there in `pnpm dev`. */}
+					<a
+						href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portfolio.pdf`}
+						download={`${profile.nameKr}_Portfolio.pdf`}
+						className={s.u}
+					>
+						Portfolio (PDF) ↓
 					</a>
+					{profile.resumeUrl && (
+						<>
+							<br />
+							<a href={profile.resumeUrl} className={s.u}>
+								Resume (PDF) ↓
+							</a>
+						</>
+					)}
 				</p>
 			</div>
 			<p className={s.copy}>© {profile.nameEn}</p>
