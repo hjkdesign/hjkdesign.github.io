@@ -6,7 +6,7 @@ import s from "./ui.module.css";
 export function Card({ track }: { track: Track }) {
 	const [w, h] = size(track.thumb);
 	return (
-		<Link href={`/works/${track.id}`} className={s.card}>
+		<Link href={`/works/${track.id}`} className={s.card} data-portfolio-item="">
 			<PortfolioImage
 				className={s.thumb}
 				src={thumbSrc(track.thumb)}

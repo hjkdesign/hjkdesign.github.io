@@ -181,6 +181,7 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 							href={t.href}
 							aria-label={t.label}
 							data-a={a}
+							data-portfolio-item=""
 							className={`${s.item} ${items.length > 12 && i % 2 ? s.extra : ""}`}
 							style={place(a)}
 							draggable={false}

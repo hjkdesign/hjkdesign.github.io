@@ -68,7 +68,12 @@ export default async function WorkPage({ params }: PageProps<"/works/[id]">) {
 						const parts = pieces(name);
 						return (
 							// A very tall image arrives as stacked pieces; it still reads as one picture.
-							<div key={name} className={s.shot} style={{ maxWidth: `${parts[0].w}px` }}>
+							<div
+								key={name}
+								className={s.shot}
+								style={{ maxWidth: `${parts[0].w}px` }}
+								data-portfolio-item=""
+							>
 								{parts.map((p, i) => (
 									<PortfolioImage
 										key={p.src}
