@@ -5,6 +5,7 @@ import {
 	Noto_Sans_KR,
 	Pinyon_Script,
 } from "next/font/google";
+import { PortfolioShortcuts } from "@/components/PortfolioShortcuts";
 import { ScrollReset } from "@/components/ScrollReset";
 import { profile } from "@/data/profile";
 import "./globals.css";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 			className={`${script.variable} ${serif.variable} ${sans.variable} ${kr.variable}`}
 		>
 			<body id="top">
+				<PortfolioShortcuts />
 				<ScrollReset />
 				{children}
 			</body>

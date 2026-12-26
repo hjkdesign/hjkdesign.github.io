@@ -72,15 +72,6 @@ export function Contact() {
 					<a href={`mailto:${profile.email}`}>{profile.email}</a>
 					<br />
 					<a href={`tel:${profile.phone}`}>{profile.phone}</a>
-					<br />
-					{/* Made by scripts/build-pdf.mjs during `pnpm build`; not there in `pnpm dev`. */}
-					<a
-						href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/portfolio.pdf`}
-						download={`${profile.nameKr}_Portfolio.pdf`}
-						className={s.u}
-					>
-						Portfolio (PDF) ↓
-					</a>
 					{profile.resumeUrl && (
 						<>
 							<br />

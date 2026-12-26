@@ -1,4 +1,4 @@
-// Page layout for the portfolio PDF (/print → out/portfolio.pdf, see scripts/build-pdf.mjs).
+// Page layout for the local portfolio PDF (see scripts/build-pdf.mjs).
 // Every page is 1600×900 with a 60/50px margin and a four-column grid; a work's first page
 // gives column one to its title and facts.
 

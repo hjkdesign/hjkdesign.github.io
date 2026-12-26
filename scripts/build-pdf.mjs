@@ -1,6 +1,5 @@
-// Prints the built site's /print page to out/portfolio.pdf with headless Chrome.
-// Runs after `next build`. Needs Google Chrome (preinstalled on GitHub's Ubuntu runners);
-// set CHROME to use another binary.
+// Removes /print from the public export. Set BUILD_PORTFOLIO_PDF=1 during a local
+// build to generate .next/portfolio.pdf with headless Chrome. Override CHROME as needed.
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -10,7 +9,14 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 
 const OUT = path.resolve(import.meta.dirname, "..", "out");
-const PDF = path.join(OUT, "portfolio.pdf");
+const PRINT = path.join(OUT, "print");
+await rm(path.join(OUT, "portfolio.pdf"), { force: true });
+if (process.env.BUILD_PORTFOLIO_PDF !== "1") {
+	await rm(PRINT, { recursive: true, force: true });
+	process.exit(0);
+}
+
+const PDF = path.resolve(import.meta.dirname, "..", ".next", "portfolio.pdf");
 const BASE = process.env.BASE_PATH ?? "";
 const CHROME =
 	process.env.CHROME ??
@@ -65,5 +71,5 @@ try {
 }
 if (failed.length) throw new Error(`portfolio.pdf is missing files:\n${failed.join("\n")}`);
 
-await rm(path.join(OUT, "print"), { recursive: true }); // only needed for the PDF
-console.log(`pdf: portfolio.pdf ${((await stat(PDF)).size / 1024 / 1024).toFixed(1)} MB`);
+await rm(PRINT, { recursive: true });
+console.log(`pdf: .next/portfolio.pdf ${((await stat(PDF)).size / 1024 / 1024).toFixed(1)} MB`);

@@ -6,8 +6,8 @@ import { type PrintPage, printPages } from "@/lib/print";
 import { chapterOf, chapters, type Track } from "@/lib/tracks";
 import s from "./print.module.css";
 
-// The whole site as fixed-size pages. scripts/build-pdf.mjs prints this route to
-// portfolio.pdf after `next build` and then removes it from the published site.
+// Fixed-size pages for local PDF export. scripts/build-pdf.mjs removes this
+// route from the public export after `next build`.
 export const metadata: Metadata = {
 	title: `${profile.nameKr} Portfolio`,
 	robots: { index: false },
