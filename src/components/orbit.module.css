@@ -21,8 +21,8 @@
 
 .starLayer {
   position: absolute;
-  inset: -22px;
-  animation: drift 48s ease-in-out infinite alternate;
+  inset: -32px;
+  animation: drift 24s linear infinite alternate;
 }
 
 .starLayer i {
@@ -32,13 +32,13 @@
 }
 
 .nearStars {
-  animation-duration: 34s;
+  animation-duration: 15s;
   animation-direction: alternate-reverse;
 }
 
 @keyframes drift {
-  from { transform: translate(-9px, 7px); }
-  to { transform: translate(12px, -10px); }
+  from { transform: translate(-20px, 15px); }
+  to { transform: translate(24px, -12px); }
 }
 
 .title {

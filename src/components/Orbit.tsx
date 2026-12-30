@@ -11,6 +11,9 @@ const TILT = -0.18;
 const PERSPECTIVE = 0.24;
 const SAMPLES = 180;
 const INITIAL_PHASE = 0.03;
+const BASE_SPEED = 0.020;
+const MOUSE_SPEED = 0.6 / TAU;
+const MOUSE_TILT = 0.19;
 
 function planetSize(id: string) {
 	let hash = 2166136261;
@@ -57,15 +60,9 @@ function makeOrbit(width: number, height: number) {
 	const radiusY = width <= 760
 		? Math.min(height * 0.18, width * 0.29)
 		: Math.min(height * 0.24, radiusX * 0.32);
-	const sin = Math.sin(TILT);
-	const c = Math.cos(TILT);
 	const pointAt = (angle: number) => {
 		const { x, y, depth } = project(angle);
-		return {
-			x: width * 0.5 + x * radiusX * c - y * radiusY * sin,
-			y: height * 0.52 + x * radiusX * sin + y * radiusY * c,
-			depth,
-		};
+		return { x: x * radiusX, y: y * radiusY, depth };
 	};
 
 	// Map progress to distance along the projected ellipse, leaving wider gaps in front.
@@ -127,19 +124,39 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 		let phase = INITIAL_PHASE;
 		let last = performance.now();
 		let width = el.clientWidth;
-		let at = makeOrbit(width, el.clientHeight);
+		let height = el.clientHeight;
+		let at = makeOrbit(width, height);
+		let tilt = 0;
+		let targetTilt = 0;
+		let speed = BASE_SPEED;
+		let targetSpeed = BASE_SPEED;
 		let hover: HTMLAnchorElement | null = null;
 		let focus: HTMLAnchorElement | null = null;
 
 		function draw(time: number) {
 			frame = 0;
 			const selected = hover ?? focus;
-			if (!selected && !motion.matches) phase += Math.min((time - last) / 1000, 0.05) * 0.020;
+			const elapsed = Math.min((time - last) / 1000, 0.05);
 			last = time;
+			if (!selected && !motion.matches) {
+				const ease = 1 - Math.exp(-4 * elapsed);
+				tilt += (targetTilt - tilt) * ease;
+				speed += (targetSpeed - speed) * ease;
+				phase += elapsed * speed;
+			}
 
+			const angle = TILT + (motion.matches ? 0 : tilt);
+			const c = Math.cos(angle);
+			const sin = Math.sin(angle);
 			const positions = planets.map(planet => {
-				const point = at(planet.offset + phase);
-				return { ...planet, ...point, scale: scaleAt(point.depth) };
+				const { x, y, depth } = at(planet.offset + phase);
+				return {
+					...planet,
+					x: width * 0.5 + x * c - y * sin,
+					y: height * 0.52 + x * sin + y * c,
+					depth,
+					scale: scaleAt(depth),
+				};
 			});
 			const lit = new Set(positions.filter(planet => planet.depth > 0.18)
 				.sort((a, b) => b.size * b.scale - a.size * a.scale).slice(0, 3));
@@ -195,9 +212,22 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 			}, { signal });
 		}
 
+		el.addEventListener("pointermove", event => {
+			if (event.pointerType !== "mouse" || motion.matches) return;
+			const rect = el.getBoundingClientRect();
+			targetSpeed = BASE_SPEED + (((event.clientX - rect.left) / rect.width) * 2 - 1) * MOUSE_SPEED;
+			targetTilt = (((event.clientY - rect.top) / rect.height) * 2 - 1) * MOUSE_TILT;
+		}, { signal });
+		el.addEventListener("pointerleave", event => {
+			if (event.pointerType !== "mouse") return;
+			targetSpeed = BASE_SPEED;
+			targetTilt = 0;
+		}, { signal });
+
 		const observer = new ResizeObserver(() => {
 			width = el.clientWidth;
-			at = makeOrbit(width, el.clientHeight);
+			height = el.clientHeight;
+			at = makeOrbit(width, height);
 			refresh();
 		});
 		observer.observe(el);
