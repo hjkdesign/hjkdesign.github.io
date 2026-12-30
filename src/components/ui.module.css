@@ -14,9 +14,9 @@
   font-weight: 500;
 }
 
-/* Cover page: nav sits on the black cover. */
+/* Cover page: match the dark edge of the star field. */
 .dark {
-  background: var(--ink);
+  background: var(--cover-ink);
   color: var(--pink);
 }
 
@@ -111,7 +111,7 @@
     backdrop-filter: none;
   }
   .dark {
-    background: var(--ink);
+    background: var(--cover-ink);
   }
   .brand {
     font-size: 13px;

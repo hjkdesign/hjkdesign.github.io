@@ -10,19 +10,32 @@ import s from "./orbit.module.css";
 const TAU = Math.PI * 2;
 const BASE_SPEED = 0.12; // rad/s with no input
 const CALM_SPEED = 0.06; // rad/s when the device asks for less motion
-const MAX_TILT = 0.35; // rad
+const BASE_TILT = -0.28; // radians, rising from left to right
+const MAX_TILT = 0.19;
 const clamp = (v: number, lo: number, hi: number) =>
 	Math.min(hi, Math.max(lo, v));
 
+// Seed the size with the work ID so it is stable across reloads and CMS reordering.
+function planetSize(id: string) {
+	let hash = 2166136261;
+	for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+	return 0.75 + ((hash >>> 0) / 0xffffffff) * 0.54;
+}
+
 // Where each thing sits on the ring (angle) and how close it is (depth 0 back → 1 front).
 // Deterministic, so the server HTML is also the still frame before the script runs.
-const place = (a: number) => {
-	const d = (Math.sin(a) + 1) / 2;
+const place = (a: number, id: string) => {
+	const x = Math.cos(a);
+	const y = Math.sin(a);
+	const c = Math.cos(BASE_TILT);
+	const s = Math.sin(BASE_TILT);
+	const d = (y + 1) / 2;
 	return {
-		"--x": `${50 + 40 * Math.cos(a)}%`,
-		"--y": `${52 + 14 * Math.sin(a)}%`,
-		"--sc": 0.55 + 0.45 * d,
-		"--op": 0.35 + 0.65 * d,
+		"--x": `calc(50% + var(--orbit-rx) * ${x * c} + var(--orbit-ry) * ${-y * s})`,
+		"--y": `calc(52% + var(--orbit-rx) * ${x * s} + var(--orbit-ry) * ${y * c})`,
+		"--planet-size": planetSize(id),
+		"--sc": 0.62 + 0.38 * d,
+		"--op": 0.44 + 0.56 * d,
 		"--z": d > 0.5 ? 3 : 1,
 	} as CSSProperties;
 };
@@ -129,13 +142,14 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 			speed += (speedT - speed) * 0.06;
 			tilt += (tiltT - tilt) * 0.06;
 			rot += speed * dt;
-			const mobile = w < 760;
+			const mobile = w <= 760;
 			const cx = w / 2,
 				cy = h * 0.52;
-			const rx = Math.min(w * (mobile ? 0.44 : 0.4), 620);
-			const ry = rx * (mobile ? 0.36 : 0.28);
-			const c = Math.cos(tilt),
-				sn = Math.sin(tilt);
+			const rx = Math.min(w * (mobile ? 0.42 : 0.4), 620);
+			const ry = rx * (mobile ? 0.7 : 0.28);
+			const angle = BASE_TILT + tilt;
+			const c = Math.cos(angle),
+				sn = Math.sin(angle);
 			for (const { n, a0 } of nodes) {
 				const a = a0 + rot;
 				const ex = rx * Math.cos(a),
@@ -144,11 +158,12 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 				const x = cx + ex * c - ey * sn,
 					y = cy + ex * sn + ey * c;
 				const on = n === hover;
-				n.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${on ? 1.1 : 0.55 + 0.45 * d})`;
-				n.style.opacity = on ? "1" : String(0.35 + 0.65 * d);
+				const scale = on ? 1.1 : 0.62 + 0.38 * d;
+				n.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
+				n.style.opacity = on ? "1" : String(0.44 + 0.56 * d);
 				n.style.zIndex = on ? "5" : d > 0.5 ? "3" : "1";
 				if (on && cap.current)
-					cap.current.style.transform = `translate(${x}px, ${y + n.offsetHeight * 0.55 + 10}px) translateX(-50%)`;
+					cap.current.style.transform = `translate(${x}px, ${y + n.offsetHeight * scale / 2 + 10}px) translateX(-50%)`;
 			}
 			raf = requestAnimationFrame(frame);
 		};
@@ -175,15 +190,14 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 				{items.map((t, i) => {
 					const a = (i / items.length) * TAU;
 					return (
-						// Over 12, phones show every other thumbnail (12 of 24), keeping even spacing.
 						<Link
 							key={t.id}
 							href={t.href}
 							aria-label={t.label}
 							data-a={a}
 							data-portfolio-item=""
-							className={`${s.item} ${items.length > 12 && i % 2 ? s.extra : ""}`}
-							style={place(a)}
+							className={s.item}
+							style={place(a, t.id)}
 							draggable={false}
 						>
 							<PortfolioImage
