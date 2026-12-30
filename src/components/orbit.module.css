@@ -1,18 +1,44 @@
 .stage {
-  --orbit-rx: min(40cqw, 620px);
-  --orbit-ry: calc(var(--orbit-rx) * 0.28);
-  container-type: inline-size;
+  --orbit-rx: min(39cqw, 620px);
+  --orbit-ry: min(24cqh, calc(var(--orbit-rx) * 0.32));
+  --planet: #ea81b1;
+  container-type: size;
   position: relative;
   height: calc(100svh - var(--nav-h));
   min-height: 520px;
   overflow: hidden;
-  background: var(--cover-ink) url('./portfolio-space.webp') center / cover no-repeat;
-  color: var(--pink);
-  /* Keeps the items' z-index inside the stage, under the phone menu sheet. */
   isolation: isolate;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
+  background: var(--cover-ink);
+  color: var(--pink);
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.starLayer {
+  position: absolute;
+  inset: -22px;
+  animation: drift 48s ease-in-out infinite alternate;
+}
+
+.starLayer i {
+  position: absolute;
+  border-radius: 50%;
+  background: #e5d7ec;
+}
+
+.nearStars {
+  animation-duration: 34s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes drift {
+  from { transform: translate(-9px, 7px); }
+  to { transform: translate(12px, -10px); }
 }
 
 .title {
@@ -23,54 +49,28 @@
   z-index: 2;
   font-family: var(--f-script), cursive;
   font-weight: 400;
-  font-size: clamp(84px, 16vw, 240px);
+  font-size: clamp(75px, 16vw, 240px);
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* Ring items. Server HTML places them with % (the still frame before the script runs);
-   once the animation runs (.live) it sets transform/opacity/z-index every frame. */
 .item {
   position: absolute;
   left: var(--x);
   top: var(--y);
+  width: calc(clamp(40px, 6.4vw, 104px) * var(--planet-size));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
   z-index: var(--z);
   opacity: var(--op);
   transform: translate(-50%, -50%) scale(var(--sc));
-  will-change: transform, opacity;
-}
-
-/* Still frame: plain hover. Live: the animation does it. */
-.item:hover,
-.item:focus-visible {
-  --sc: 1;
-  --op: 1;
-  --z: 5;
-}
-
-/* Title of the thumbnail under the mouse. */
-.cap {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 6;
-  padding: 0.45em 1em;
-  border-radius: 999px;
-  background: var(--cream);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.15s;
-  pointer-events: none;
-}
-
-@media (hover: none) {
-  .cap {
-    display: none;
-  }
+  background-image: url('./planet-grain.png'),
+    radial-gradient(circle at 30% 24%, #ffd4e6 0%, #f8a3cb 27%, var(--planet) 48%, #ba517e 72%, #763553 100%);
+  background-size: 76px 76px, 100% 100%;
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 1px 1px rgb(255 232 244 / 32%), inset -1px -1px 2px rgb(72 23 50 / 28%);
 }
 
 .live .item {
@@ -78,57 +78,59 @@
   top: 0;
 }
 
-.item {
-  width: calc(clamp(52px, 8.6vw, 124px) * var(--planet-size));
-  aspect-ratio: 1;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow: 0 0 14px rgb(214 120 255 / 22%);
+.item:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 4px;
 }
 
 .item::after {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    inset 0 1px 2px rgb(255 222 250 / 65%),
-    inset 0 -8px 12px rgb(10 4 23 / 38%);
+  inset: 1px;
+  border-radius: 50%;
+  box-shadow: inset 2px 2px 1px rgb(255 233 246 / 76%);
+  mask-image: radial-gradient(ellipse 94% 108% at 7% 8%, #000 18%, transparent 68%);
+  opacity: var(--atmosphere, 0);
+  transition: opacity 0.35s ease;
   pointer-events: none;
 }
 
-.item img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.cap {
+  position: absolute;
+  z-index: 6;
+  max-width: min(320px, 88vw);
+  border-radius: 16px;
+  padding: 6px 10px;
+  background: var(--cover-ink);
+  color: var(--pink);
+  transform: translateX(-50%);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
 }
 
-/* Category tags: fixed spots around the ring. */
 .pill {
   position: absolute;
   z-index: 4;
-  padding: 0.55em 1.2em;
-  border: 1.5px solid var(--pink);
+  padding: 0.55em 1.18em;
+  border: 1px solid var(--pink);
   border-radius: 999px;
   background: var(--cover-ink);
   color: var(--pink);
   font-size: clamp(14px, 1.4vw, 20px);
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background 0.2s,
-    color 0.2s;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .pill:hover,
 .pill:focus-visible {
   background: var(--pink);
-  color: var(--ink);
+  color: var(--cover-ink);
 }
 
 .pill sup {
-  margin-left: 0.2em;
+  margin-left: 0.15em;
   font-size: 0.6em;
 }
 
@@ -140,12 +142,11 @@
 
 @media (max-width: 760px) {
   .stage {
-    --orbit-rx: 42cqw;
-    --orbit-ry: calc(var(--orbit-rx) * 0.7);
+    --orbit-ry: min(18cqh, 29cqw);
   }
 
   .item {
-    width: calc(clamp(28px, 10.4vw, 58px) * var(--planet-size));
+    width: calc(clamp(27px, 8.6vw, 48px) * var(--planet-size));
   }
 
   .p0 { left: 6%; top: 28%; }
@@ -156,7 +157,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pill {
-    transition: none;
-  }
+  .starLayer { animation: none; }
+  .item::after, .pill { transition: none; }
 }

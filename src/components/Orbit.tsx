@@ -1,6 +1,5 @@
 "use client";
 
-import { PortfolioImage } from "./PortfolioImage";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
@@ -8,208 +7,237 @@ import type { CoverCat, CoverItem } from "@/lib/cover";
 import s from "./orbit.module.css";
 
 const TAU = Math.PI * 2;
-const BASE_SPEED = 0.12; // rad/s with no input
-const CALM_SPEED = 0.06; // rad/s when the device asks for less motion
-const BASE_TILT = -0.28; // radians, rising from left to right
-const MAX_TILT = 0.19;
-const clamp = (v: number, lo: number, hi: number) =>
-	Math.min(hi, Math.max(lo, v));
+const TILT = -0.18;
+const PERSPECTIVE = 0.24;
+const SAMPLES = 180;
+const INITIAL_PHASE = 0.03;
 
-// Seed the size with the work ID so it is stable across reloads and CMS reordering.
 function planetSize(id: string) {
 	let hash = 2166136261;
 	for (const char of id) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
-	return 0.75 + ((hash >>> 0) / 0xffffffff) * 0.54;
+	const size = 0.75 + ((hash >>> 0) / 0xffffffff) * 0.54;
+	return Number((1 + (size - 1) * (size < 1 ? 1.85 : 1.65)).toFixed(6));
 }
 
-// Where each thing sits on the ring (angle) and how close it is (depth 0 back → 1 front).
-// Deterministic, so the server HTML is also the still frame before the script runs.
-const place = (a: number, id: string) => {
-	const x = Math.cos(a);
-	const y = Math.sin(a);
-	const c = Math.cos(BASE_TILT);
-	const s = Math.sin(BASE_TILT);
-	const d = (y + 1) / 2;
+function project(angle: number) {
+	const depth = Math.sin(angle);
+	const zoom = 1 / (1 - PERSPECTIVE * depth);
 	return {
-		"--x": `calc(50% + var(--orbit-rx) * ${x * c} + var(--orbit-ry) * ${-y * s})`,
-		"--y": `calc(52% + var(--orbit-rx) * ${x * s} + var(--orbit-ry) * ${y * c})`,
-		"--planet-size": planetSize(id),
-		"--sc": 0.62 + 0.38 * d,
-		"--op": 0.44 + 0.56 * d,
-		"--z": d > 0.5 ? 3 : 1,
-	} as CSSProperties;
-};
+		x: Math.cos(angle) * zoom,
+		y: depth * zoom - PERSPECTIVE / (1 - PERSPECTIVE ** 2),
+		depth,
+	};
+}
 
-/** Cover: work thumbnails orbit the "Portfolio" title; category tags float around it. */
+function scaleAt(depth: number) {
+	return 0.53 + 0.63 * ((depth + 1) / 2) ** 1.25;
+}
+
+function opacityAt(depth: number) {
+	return 0.29 + 0.71 * ((depth + 1) / 2) ** 0.83;
+}
+
+// Render a still orbit in the initial HTML, before the browser can measure the stage.
+function stillPosition(offset: number, size: number) {
+	const { x, y, depth } = project((offset + INITIAL_PHASE) * TAU);
+	const c = Math.cos(TILT);
+	const sin = Math.sin(TILT);
+	return {
+		"--x": `calc(50% + var(--orbit-rx) * ${x * c} + var(--orbit-ry) * ${-y * sin})`,
+		"--y": `calc(52% + var(--orbit-rx) * ${x * sin} + var(--orbit-ry) * ${y * c})`,
+		"--planet-size": size,
+		"--sc": scaleAt(depth),
+		"--op": opacityAt(depth),
+		"--z": depth > 0 ? 3 : 1,
+	} as CSSProperties;
+}
+
+function makeOrbit(width: number, height: number) {
+	const radiusX = Math.min(width * 0.39, 620);
+	const radiusY = width <= 760
+		? Math.min(height * 0.18, width * 0.29)
+		: Math.min(height * 0.24, radiusX * 0.32);
+	const sin = Math.sin(TILT);
+	const c = Math.cos(TILT);
+	const pointAt = (angle: number) => {
+		const { x, y, depth } = project(angle);
+		return {
+			x: width * 0.5 + x * radiusX * c - y * radiusY * sin,
+			y: height * 0.52 + x * radiusX * sin + y * radiusY * c,
+			depth,
+		};
+	};
+
+	// Map progress to distance along the projected ellipse, leaving wider gaps in front.
+	const distances = [0];
+	let previous = pointAt(0);
+	for (let step = 1; step <= SAMPLES; step++) {
+		const point = pointAt((step / SAMPLES) * TAU);
+		const segment = Math.hypot(point.x - previous.x, point.y - previous.y);
+		const density = 1 - 0.22 * (point.depth + previous.depth) / 2;
+		distances.push(distances[step - 1] + segment * density);
+		previous = point;
+	}
+	return (progress: number) => {
+		const target = ((progress % 1 + 1) % 1) * distances[SAMPLES];
+		let low = 0;
+		let high = SAMPLES;
+		while (high - low > 1) {
+			const mid = (low + high) >> 1;
+			if (distances[mid] <= target) low = mid;
+			else high = mid;
+		}
+		const fraction = (target - distances[low]) / (distances[high] - distances[low]);
+		return pointAt(((low + fraction) / SAMPLES) * TAU);
+	};
+}
+
+const starLayers = (() => {
+	let seed = 42;
+	const random = () => {
+		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+		return seed / 2 ** 32;
+	};
+	return [42, 18].map((count, layer) => Array.from({ length: count }, () => {
+		const left = `${(random() * 100).toFixed(2)}%`;
+		const top = `${(random() * 100).toFixed(2)}%`;
+		const size = (.75 + random() * (layer === 0 ? .65 : 1.05)).toFixed(2);
+		return { left, top, width: `${size}px`, height: `${size}px`, opacity: (0.25 + random() * 0.44).toFixed(2) };
+	}));
+})();
+
 export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] }) {
 	const stage = useRef<HTMLDivElement>(null);
 	const cap = useRef<HTMLSpanElement>(null);
 
 	useEffect(() => {
 		const el = stage.current;
-		if (!el) return;
-		// "Reduce motion" / "Remove animations" on: the ring still turns, slowly and steadily,
-		// and ignores mouse, drag and tilt.
-		const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		const base = calm ? CALM_SPEED : BASE_SPEED;
-		const nodes = [...el.querySelectorAll<HTMLElement>("[data-a]")].map(
-			(n) => ({ n, a0: Number(n.dataset.a) }),
-		);
-		let w = el.clientWidth;
-		let h = el.clientHeight;
-		const ro = new ResizeObserver(() => {
-			w = el.clientWidth;
-			h = el.clientHeight;
-		});
-		ro.observe(el);
-		el.classList.add(s.live);
+		if (!el || !cap.current) return;
+		const label = cap.current;
 
-		let speed = base,
-			speedT = base,
-			tilt = 0,
-			tiltT = 0,
-			rot = 0,
+		const planets = [...el.querySelectorAll<HTMLAnchorElement>("[data-orbit-offset]")].map(element => ({
+			element,
+			offset: Number(element.dataset.orbitOffset),
+			size: Number(element.style.getPropertyValue("--planet-size")),
+		}));
+		const motion = matchMedia("(prefers-reduced-motion: reduce)");
+		const listeners = new AbortController();
+		const { signal } = listeners;
+		let frame = 0;
+		let phase = INITIAL_PHASE;
+		let last = performance.now();
+		let width = el.clientWidth;
+		let at = makeOrbit(width, el.clientHeight);
+		let hover: HTMLAnchorElement | null = null;
+		let focus: HTMLAnchorElement | null = null;
+
+		function draw(time: number) {
+			frame = 0;
+			const selected = hover ?? focus;
+			if (!selected && !motion.matches) phase += Math.min((time - last) / 1000, 0.05) * 0.020;
+			last = time;
+
+			const positions = planets.map(planet => {
+				const point = at(planet.offset + phase);
+				return { ...planet, ...point, scale: scaleAt(point.depth) };
+			});
+			const lit = new Set(positions.filter(planet => planet.depth > 0.18)
+				.sort((a, b) => b.size * b.scale - a.size * a.scale).slice(0, 3));
+
+			for (const planet of positions) {
+				const { element, x, y, depth } = planet;
+				const active = element === selected;
+				const scale = active ? 1.1 : planet.scale;
+				const light = lit.has(planet) ? Math.min(1, (depth - 0.18) / 0.33) : 0;
+				element.style.setProperty("--atmosphere", String(light));
+				element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
+				element.style.opacity = active ? "1" : String(opacityAt(depth));
+				element.style.zIndex = active ? "5" : depth > 0 ? "3" : "1";
+				if (active) {
+					label.style.left = `${Math.max(72, Math.min(width - 72, x))}px`;
+					label.style.top = `${y + element.offsetHeight * scale / 2 + 7}px`;
+				}
+			}
+			if (!motion.matches && !selected) frame = requestAnimationFrame(draw);
+		}
+
+		function refresh() {
+			cancelAnimationFrame(frame);
 			last = performance.now();
-		let drag: { x: number; y: number } | null = null;
-		let gyro = false;
-		// Thumbnail under the mouse: the ring stops so it can be clicked, and its title shows.
-		let hover: HTMLElement | null = null;
-		const onOver = (e: PointerEvent) => {
-			if (e.pointerType !== "mouse") return;
-			hover = (e.target as Element).closest<HTMLElement>("a[data-a]");
-			if (hover) speedT = 0;
-			const c = cap.current;
-			if (c) {
-				c.textContent = hover ? `${hover.getAttribute("aria-label")} →` : "";
-				c.style.opacity = hover ? "1" : "0";
-			}
-		};
+			draw(last);
+		}
 
-		// Mouse: left/right sets the speed (and direction), up/down the tilt.
-		// Touch: drag does the same; tilting the phone tilts the ring.
-		const onMove = (e: PointerEvent) => {
-			if (calm) return;
-			if (e.pointerType === "mouse") {
-				if (hover) return;
-				const r = el.getBoundingClientRect();
-				speedT = BASE_SPEED + (((e.clientX - r.left) / r.width) * 2 - 1) * 0.6;
-				tiltT = (((e.clientY - r.top) / r.height) * 2 - 1) * MAX_TILT;
-			} else if (drag) {
-				speedT =
-					BASE_SPEED + clamp((e.clientX - drag.x) / 120, -1.5, 1.5) * 0.6;
-				tiltT = clamp((e.clientY - drag.y) / 200, -1, 1) * MAX_TILT;
-			}
-		};
-		const onDown = (e: PointerEvent) => {
-			if (!calm && e.pointerType !== "mouse")
-				drag = { x: e.clientX, y: e.clientY };
-		};
-		const onUp = () => {
-			drag = null;
-			speedT = base;
-			if (!gyro) tiltT = 0;
-		};
-		const onLeave = (e: PointerEvent) => {
-			if (e.pointerType === "mouse") onUp();
-		};
-		const onOrient = (e: DeviceOrientationEvent) => {
-			if (calm || e.gamma == null) return;
-			gyro = true;
-			if (!drag) tiltT = clamp(e.gamma / 40, -1, 1) * MAX_TILT;
-		};
-		// iOS only reports motion after the visitor allows it, and the request must come from a tap.
-		const DOE = globalThis.DeviceOrientationEvent as unknown as
-			| { requestPermission?: () => Promise<string> }
-			| undefined;
-		const onTap = (e: MouseEvent) => {
-			if ((e.target as Element).closest("a")) return; // a link tap just navigates
-			DOE?.requestPermission?.().catch(() => {});
-			el.removeEventListener("click", onTap);
-		};
-		if (!calm && DOE?.requestPermission) el.addEventListener("click", onTap);
-		el.addEventListener("pointermove", onMove);
-		el.addEventListener("pointerover", onOver);
-		el.addEventListener("pointerdown", onDown);
-		el.addEventListener("pointerleave", onLeave);
-		window.addEventListener("pointerup", onUp);
-		window.addEventListener("pointercancel", onUp);
-		window.addEventListener("deviceorientation", onOrient);
+		function showLabel() {
+			const selected = hover ?? focus;
+			label.textContent = selected?.getAttribute("aria-label") ?? "";
+			label.hidden = !selected;
+			refresh();
+		}
 
-		let raf = 0;
-		const frame = (t: number) => {
-			const dt = Math.min((t - last) / 1000, 0.05);
-			last = t;
-			speed += (speedT - speed) * 0.06;
-			tilt += (tiltT - tilt) * 0.06;
-			rot += speed * dt;
-			const mobile = w <= 760;
-			const cx = w / 2,
-				cy = h * 0.52;
-			const rx = Math.min(w * (mobile ? 0.42 : 0.4), 620);
-			const ry = rx * (mobile ? 0.7 : 0.28);
-			const angle = BASE_TILT + tilt;
-			const c = Math.cos(angle),
-				sn = Math.sin(angle);
-			for (const { n, a0 } of nodes) {
-				const a = a0 + rot;
-				const ex = rx * Math.cos(a),
-					ey = ry * Math.sin(a);
-				const d = (Math.sin(a) + 1) / 2;
-				const x = cx + ex * c - ey * sn,
-					y = cy + ex * sn + ey * c;
-				const on = n === hover;
-				const scale = on ? 1.1 : 0.62 + 0.38 * d;
-				n.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${scale})`;
-				n.style.opacity = on ? "1" : String(0.44 + 0.56 * d);
-				n.style.zIndex = on ? "5" : d > 0.5 ? "3" : "1";
-				if (on && cap.current)
-					cap.current.style.transform = `translate(${x}px, ${y + n.offsetHeight * scale / 2 + 10}px) translateX(-50%)`;
-			}
-			raf = requestAnimationFrame(frame);
-		};
-		raf = requestAnimationFrame(frame);
+		for (const { element } of planets) {
+			element.addEventListener("pointerenter", event => {
+				if (event.pointerType === "mouse") {
+					hover = element;
+					showLabel();
+				}
+			}, { signal });
+			element.addEventListener("pointerleave", () => {
+				hover = null;
+				showLabel();
+			}, { signal });
+			element.addEventListener("focus", () => {
+				focus = element;
+				showLabel();
+			}, { signal });
+			element.addEventListener("blur", () => {
+				focus = null;
+				showLabel();
+			}, { signal });
+		}
+
+		const observer = new ResizeObserver(() => {
+			width = el.clientWidth;
+			at = makeOrbit(width, el.clientHeight);
+			refresh();
+		});
+		observer.observe(el);
+		motion.addEventListener("change", refresh, { signal });
+		el.classList.add(s.live);
+		refresh();
 
 		return () => {
-			cancelAnimationFrame(raf);
-			ro.disconnect();
-			el.removeEventListener("click", onTap);
-			el.removeEventListener("pointermove", onMove);
-			el.removeEventListener("pointerover", onOver);
-			el.removeEventListener("pointerdown", onDown);
-			el.removeEventListener("pointerleave", onLeave);
-			window.removeEventListener("pointerup", onUp);
-			window.removeEventListener("pointercancel", onUp);
-			window.removeEventListener("deviceorientation", onOrient);
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+			listeners.abort();
 		};
-	}, []);
+	}, [items]);
 
 	return (
 		<div ref={stage} className={s.stage}>
-			<h1 className={s.title}>Portfolio</h1>
-			<div>
-				{items.map((t, i) => {
-					const a = (i / items.length) * TAU;
-					return (
-						<Link
-							key={t.id}
-							href={t.href}
-							aria-label={t.label}
-							data-a={a}
-							data-portfolio-item=""
-							className={s.item}
-							style={place(a, t.id)}
-							draggable={false}
-						>
-							<PortfolioImage
-								src={t.thumb}
-								alt=""
-								width={256}
-								height={320}
-							/>
-						</Link>
-					);
-				})}
+			<div className={s.stars} aria-hidden>
+				{starLayers.map((stars, layer) => (
+					<div key={layer} className={`${s.starLayer} ${layer === 1 ? s.nearStars : ""}`}>
+						{stars.map((style, index) => <i key={index} style={style} />)}
+					</div>
+				))}
 			</div>
+			<h1 className={s.title}>Portfolio</h1>
+			{items.map((item, index) => {
+				const offset = (index + Math.sin(index * 12.9898) * 0.22) / items.length;
+				const size = planetSize(item.id);
+				return (
+					<Link
+						key={item.id}
+						href={item.href}
+						aria-label={item.label}
+						data-orbit-offset={offset}
+						data-portfolio-item=""
+						className={s.item}
+						style={stillPosition(offset, size)}
+						draggable={false}
+					/>
+				);
+			})}
 			{cats.map((c, i) => (
 				<Link
 					key={c.href}
@@ -217,11 +245,10 @@ export function Orbit({ items, cats }: { items: CoverItem[]; cats: CoverCat[] })
 					className={`${s.pill} ${s[`p${i}`]}`}
 					draggable={false}
 				>
-					{c.label}
-					<sup>{c.n}</sup>
+					{c.label}<sup>{c.n}</sup>
 				</Link>
 			))}
-			<span ref={cap} className={s.cap} aria-hidden />
+			<span ref={cap} className={s.cap} aria-hidden hidden />
 		</div>
 	);
 }

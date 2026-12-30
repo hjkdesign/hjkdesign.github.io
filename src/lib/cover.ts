@@ -7,7 +7,6 @@ export type CoverItem = {
 	id: string;
 	href: string;
 	label: string;
-	thumb: string;
 };
 export type CoverCat = { href: string; label: string; n: number };
 
@@ -53,6 +52,5 @@ export function orbitItems(): CoverItem[] {
 		id: t.id,
 		href: `/works/${t.id}`,
 		label: t.label,
-		thumb: smallThumb(t.thumb),
 	}));
 }
