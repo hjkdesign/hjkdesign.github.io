@@ -20,25 +20,30 @@
 }
 
 .starLayer {
+  --drift-from: -24px, 15px;
+  --drift-to: 26px, -16px;
+  --star-color: #ebe1ff;
   position: absolute;
-  inset: -32px;
+  inset: -42px;
   animation: drift 24s linear infinite alternate;
 }
 
 .starLayer i {
   position: absolute;
   border-radius: 50%;
-  background: #e5d7ec;
+  background: var(--star-color);
 }
 
 .nearStars {
-  animation-duration: 15s;
-  animation-direction: alternate-reverse;
+  --drift-from: 38px, -17px;
+  --drift-to: -34px, 26px;
+  --star-color: #fff3fc;
+  animation-duration: 16s;
 }
 
 @keyframes drift {
-  from { transform: translate(-20px, 15px); }
-  to { transform: translate(24px, -12px); }
+  from { transform: translate(var(--drift-from)); }
+  to { transform: translate(var(--drift-to)); }
 }
 
 .title {

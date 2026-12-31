@@ -95,11 +95,12 @@ const starLayers = (() => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
 		return seed / 2 ** 32;
 	};
-	return [42, 18].map((count, layer) => Array.from({ length: count }, () => {
+	return [96, 44].map((count, layer) => Array.from({ length: count }, () => {
 		const left = `${(random() * 100).toFixed(2)}%`;
 		const top = `${(random() * 100).toFixed(2)}%`;
-		const size = (.75 + random() * (layer === 0 ? .65 : 1.05)).toFixed(2);
-		return { left, top, width: `${size}px`, height: `${size}px`, opacity: (0.25 + random() * 0.44).toFixed(2) };
+		const size = (layer === 0 ? 0.85 + random() * 0.65 : 1.25 + random() * 0.95).toFixed(2);
+		const opacity = ((layer === 0 ? 0.38 : 0.58) + random() * 0.38).toFixed(2);
+		return { left, top, width: `${size}px`, height: `${size}px`, opacity };
 	}));
 })();
 
